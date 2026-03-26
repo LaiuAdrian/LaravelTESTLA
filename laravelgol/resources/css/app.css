@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Dacă nu vrei Tailwind, poți pune CSS simplu */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+}
+#app {
+    color: #333;
+    font-size: 24px;
+    text-align: center;
+    margin-top: 50px;
+}
+body{
+    background-color: red;
+}
