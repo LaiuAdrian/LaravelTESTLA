@@ -1,0 +1,147 @@
+Laravel Multi-Tenant - SQL Setup Pas cu Pas
+
+1. Creează bazele de date
+--------------------------------
+CREATE DATABASE main_clienti;
+CREATE DATABASE shared_clienti;
+CREATE DATABASE client_1;
+CREATE DATABASE client_2;
+
+2. Creează tabela clients în main_clienti
+--------------------------------
+USE main_clienti;
+
+CREATE TABLE clients (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    type ENUM('shared', 'dedicated') NOT NULL,
+    api_key VARCHAR(255) NOT NULL UNIQUE,
+    credits INT DEFAULT 100,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+3. Creează tabela companies în shared_clienti
+--------------------------------
+USE shared_clienti;
+
+CREATE TABLE companies (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    client_id BIGINT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+4. Creează tabela invoices în shared_clienti
+--------------------------------
+USE shared_clienti;
+
+CREATE TABLE invoices (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    company_id BIGINT NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    status ENUM('pending', 'paid', 'cancelled') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+5. Creează tabelele în client_1
+--------------------------------
+USE client_1;
+
+CREATE TABLE companies (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    client_id BIGINT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE invoices (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    company_id BIGINT NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    status ENUM('pending', 'paid', 'cancelled') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+6. Creează tabelele în client_2
+--------------------------------
+USE client_2;
+
+CREATE TABLE companies (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    client_id BIGINT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE invoices (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    company_id BIGINT NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    status ENUM('pending', 'paid', 'cancelled') DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+7. Inserează clienții de test în main_clienti
+--------------------------------
+USE main_clienti;
+
+INSERT INTO clients (name, type, api_key, credits) VALUES
+('Client Shared', 'shared', 'SHAREDAPIKEY1234567890', 100),
+('Client 1', 'dedicated', 'CLIENT1APIKEY1234567890', 50),
+('Client 2', 'dedicated', 'CLIENT2APIKEY1234567890', 50);
+
+8. Inserează date de test în shared_clienti
+--------------------------------
+USE shared_clienti;
+
+INSERT INTO companies (client_id, name) VALUES
+(1, 'Shared Company 1'),
+(1, 'Shared Company 2');
+
+INSERT INTO invoices (company_id, amount, status) VALUES
+(1, 100.50, 'pending'),
+(2, 250.00, 'paid');
+
+9. Inserează date de test în client_1
+--------------------------------
+USE client_1;
+
+INSERT INTO companies (client_id, name) VALUES
+(2, 'Client1 Company 1');
+
+INSERT INTO invoices (company_id, amount, status) VALUES
+(1, 300.00, 'pending');
+
+10. Inserează date de test în client_2
+--------------------------------
+USE client_2;
+
+INSERT INTO companies (client_id, name) VALUES
+(3, 'Client2 Company 1');
+
+INSERT INTO invoices (company_id, amount, status) VALUES
+(1, 150.75, 'paid');
+
+11. Verificare rapidă
+--------------------------------
+USE main_clienti;
+SELECT * FROM clients;
+
+USE shared_clienti;
+SELECT * FROM companies;
+SELECT * FROM invoices;
+
+USE client_1;
+SELECT * FROM companies;
+SELECT * FROM invoices;
+
+USE client_2;
+SELECT * FROM companies;
+SELECT * FROM invoices;
